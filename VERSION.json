@@ -1,6 +1,6 @@
 {
-  "version": "4.44.14",
-  "name": "CD & Vinyl Alphabet and Number Dividers",
-  "release": "2NC Authority Suite GitHub v4.44.14",
-  "notes": "Adds selectable A–Z and 0–9 section divider labels for CD and vinyl, including full-set queuing and centered print/PDF layouts."
+  "version": "4.44.15",
+  "name": "Mobile CD & Vinyl Layout Fix",
+  "release": "2NC Authority Suite GitHub v4.44.15",
+  "notes": "Keeps A–Z and 0–9 dividers, places the two controls side by side, and fixes mobile filter overflow."
 }
