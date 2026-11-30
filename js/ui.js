@@ -254,8 +254,8 @@
         : `${state.showComicAuthority && row.parent ? `<div class="cue">${escapeHtml(row.parent)}</div>` : ''}<div class="series">${escapeHtml(comicPrintTitle(row))}</div>${state.showComicEra && comicMarker(row) ? `<div class="era">${escapeHtml(comicMarker(row))}</div>` : ''}`;
       if (hierarchy) hierarchy.classList.toggle('hidden', !row.parent && !row.primary);
     } else {
-      const genre = state.showMusicGenre && row.genre;
-      const subgenres = state.showMusicSubgenres && musicSubgenreLine(row);
+      const genre = (row.compilationDivider || state.showMusicGenre) && row.genre;
+      const subgenres = (row.compilationDivider || state.showMusicSubgenres) && musicSubgenreLine(row);
       box.className = `label ${state.mode === 'cd' ? 'cdLabel' : 'vinylLabel'} ${lengthClass(row.name)} ${!genre && !subgenres ? 'artistOnly' : ''} ${row.dividerSymbol ? 'characterDivider' : ''}`;
       box.innerHTML = `${genre ? '<div class="musicGenre">' + escapeHtml(row.genre) + '</div>' : ''}<strong class="musicArtist">${escapeHtml(row.name)}</strong>${subgenres ? '<div class="musicSubgenres">' + escapeHtml(subgenres) + '</div>' : ''}`;
       const name = box.querySelector('.musicArtist');
@@ -280,7 +280,7 @@
     const targetMode = modeOverride || state.mode;
     return targetMode === 'comic'
       ? { uid: existingUid || safeId(), sourceId: row.id || row.sourceId || '', mode: 'comic', primary: row.primary, showAuthority: state.showComicAuthority, showMarker: state.showComicEra, parent: row.parent || '', series: row.primary ? row.display : comicPrintTitle(row), canonicalSeries: row.series || '', printedTitle: row.primary ? row.display : comicPrintTitle(row), publishingEra: row.publishingEra || '', publishingLine: row.publishingLine || '', startYear: row.startYear || '', endYear: row.endYear || '', name: row.display || row.name, publisher: row.publisher || '' }
-      : { uid: existingUid || safeId(), sourceId: row.id || row.sourceId || '', mode: targetMode, showGenre: row.dividerSymbol ? false : state.showMusicGenre, showSubgenres: row.dividerSymbol ? false : state.showMusicSubgenres, dividerSymbol: Boolean(row.dividerSymbol), name: row.name || row.display, genre: row.genre || '', primarySubgenre: row.primarySubgenre || row.subgenre || '', secondarySubgenre: row.secondarySubgenre || '' };
+      : { uid: existingUid || safeId(), sourceId: row.id || row.sourceId || '', mode: targetMode, showGenre: row.compilationDivider ? true : row.dividerSymbol ? false : state.showMusicGenre, showSubgenres: row.compilationDivider ? true : row.dividerSymbol ? false : state.showMusicSubgenres, dividerSymbol: Boolean(row.dividerSymbol), compilationDivider: Boolean(row.compilationDivider), name: row.name || row.display, genre: row.genre || '', primarySubgenre: row.primarySubgenre || row.subgenre || '', secondarySubgenre: row.secondarySubgenre || '' };
   }
 
   function addLookupToQueue() {
@@ -313,7 +313,7 @@
     const button = $('#applyMusicSettingsAll');
     if (!button) return;
     const mode = state.mode === 'cd' ? 'cd' : 'vinyl';
-    const count = state.queue.filter(item => item.mode === mode).length;
+    const count = state.queue.filter(item => item.mode === mode && !item.compilationDivider && !item.dividerSymbol).length;
     const type = mode === 'cd' ? 'CD' : 'Vinyl';
     button.disabled = count === 0;
     button.textContent = count
@@ -323,7 +323,7 @@
 
   function applyMusicSettingsAll() {
     if (state.mode !== 'vinyl' && state.mode !== 'cd') return;
-    const matching = state.queue.filter(item => item.mode === state.mode);
+    const matching = state.queue.filter(item => item.mode === state.mode && !item.compilationDivider && !item.dividerSymbol);
     if (!matching.length) return;
     matching.forEach(item => {
       item.showGenre = state.showMusicGenre;
@@ -337,7 +337,7 @@
   function renderQueue() {
     text('#queuePill', `${state.queue.length.toLocaleString()} queued`);
     updateMusicBulkAction();
-    requireElement('#queue').innerHTML = state.queue.map((row, index) => `<div class="queueItem" data-index="${index}" role="button" tabindex="0" aria-label="Reopen ${escapeHtml(row.mode === 'comic' ? (row.primary ? row.name : row.series) : row.mode === 'instrument' || row.mode === 'treasure' ? row.product : row.name)}"><div><strong>${escapeHtml(row.mode === 'comic' ? (row.primary ? row.name : row.series) : row.mode === 'instrument' || row.mode === 'treasure' ? row.product : row.name)}</strong><br><small>${escapeHtml(row.mode === 'comic' ? (row.primary ? 'Primary authority' : [row.parent, row.showMarker === false ? '' : comicMarker(row)].filter(Boolean).join(' · ')) : row.mode === 'instrument' ? row.price : row.mode === 'treasure' ? '2NC TREASURES' : row.mode.toUpperCase())}</small></div><button data-index="${index}" aria-label="Remove">×</button></div>`).join('') || '<div class="empty">Your print queue is empty.</div>';
+    requireElement('#queue').innerHTML = state.queue.map((row, index) => `<div class="queueItem" data-index="${index}" role="button" tabindex="0" aria-label="Reopen ${escapeHtml(row.mode === 'comic' ? (row.primary ? row.name : row.series) : row.mode === 'instrument' || row.mode === 'treasure' ? row.product : row.name)}"><div><strong>${escapeHtml(row.mode === 'comic' ? (row.primary ? row.name : row.series) : row.mode === 'instrument' || row.mode === 'treasure' ? row.product : row.name)}</strong><br><small>${escapeHtml(row.mode === 'comic' ? (row.primary ? 'Primary authority' : [row.parent, row.showMarker === false ? '' : comicMarker(row)].filter(Boolean).join(' · ')) : row.mode === 'instrument' ? row.price : row.mode === 'treasure' ? '2NC TREASURES' : row.compilationDivider ? row.genre + ' · COMPILATIONS · ' + row.mode.toUpperCase() : row.mode.toUpperCase())}</small></div><button data-index="${index}" aria-label="Remove">×</button></div>`).join('') || '<div class="empty">Your print queue is empty.</div>';
     $$('.queueItem').forEach(item => {
       item.addEventListener('click', event => { if (!event.target.closest('button')) reopenQueueItem(Number(item.dataset.index)); });
       item.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); reopenQueueItem(Number(item.dataset.index)); } });
@@ -384,11 +384,11 @@
       const markerToggle = $('#showComicEra'); if (markerToggle) markerToggle.checked = state.showComicEra;
       state.selected = { id: item.sourceId || '', display: item.name || item.series, name: item.name || item.series, primary: Boolean(item.primary), parent: item.parent || '', series: item.canonicalSeries || item.series || '', printedTitle: item.printedTitle || item.series || '', publishingEra: item.publishingEra || '', publishingLine: item.publishingLine || '', startYear: item.startYear || '', endYear: item.endYear || '', publisher: item.publisher || 'DC', type: item.primary ? 'Character' : 'Series', level: 'Recommended' };
     } else {
-      state.showMusicGenre = item.showGenre !== false;
-      state.showMusicSubgenres = item.showSubgenres !== false;
+      state.showMusicGenre = item.compilationDivider ? true : item.showGenre !== false;
+      state.showMusicSubgenres = item.compilationDivider ? true : item.showSubgenres !== false;
       const genreToggle = $('#showMusicGenre'); if (genreToggle) genreToggle.checked = state.showMusicGenre;
       const subgenreToggle = $('#showMusicSubgenres'); if (subgenreToggle) subgenreToggle.checked = state.showMusicSubgenres;
-      state.selected = { id: item.sourceId || '', dividerSymbol: Boolean(item.dividerSymbol), display: item.name, name: item.name, genre: item.genre || '', primarySubgenre: item.primarySubgenre || '', secondarySubgenre: item.secondarySubgenre || '', level: 'Recommended' };
+      state.selected = { id: item.sourceId || '', dividerSymbol: Boolean(item.dividerSymbol), compilationDivider: Boolean(item.compilationDivider), display: item.name, name: item.name, genre: item.genre || '', primarySubgenre: item.primarySubgenre || '', secondarySubgenre: item.secondarySubgenre || '', level: 'Recommended' };
     }
     renderResults(); renderPreview();
     document.querySelector('.previewPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -496,6 +496,71 @@
     };
     on('#addCharacterSelected', 'click', () => addCharacters($('.characterDividerChoice:checked').map(el => el.value)));
     on('#addCharacterAll', 'click', () => addCharacters(chars));
+  }
+
+  function showCompilationDividers() {
+    if (!['cd', 'vinyl'].includes(state.mode)) return;
+    const genres = [...new Set(state.music.map(item => String(item.genre || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const selectedGenre = genres.includes(state.category) ? state.category : (genres.includes('Rock') ? 'Rock' : genres[0] || '');
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const numbers = '0123456789'.split('');
+    const decades = ['1920s','1930s','1940s','1950s','1960s','1970s','1980s','1990s','2000s','2010s','2020s'];
+    const groups = [
+      { label: 'Letters A–Z', items: alphabet },
+      { label: 'Numbers 0–9', items: numbers },
+      { label: 'Decades', items: decades }
+    ];
+    showModal('Compilation dividers', `
+      <p>Choose a music genre, then the headings you need. Each label prints the genre at the top, the selected heading in large type, and COMPILATIONS beneath.</p>
+      <label class="compilationGenreLabel">Genre
+        <select id="compilationGenre">${genres.map(genre => `<option value="${escapeHtml(genre)}" ${genre === selectedGenre ? 'selected' : ''}>${escapeHtml(genre)}</option>`).join('')}</select>
+      </label>
+      <div class="compilationChoiceGroups">
+        ${groups.map(group => `<fieldset class="compilationGroup"><legend>${group.label}</legend><div class="characterDividerGrid">${group.items.map(value => `<label><input type="checkbox" class="compilationChoice" value="${value}"><span>${value}</span></label>`).join('')}</div></fieldset>`).join('')}
+      </div>
+      <label class="compilationGenreLabel">Other heading (optional)
+        <input id="compilationCustomTitle" maxlength="40" placeholder="Soundtracks, Various Artists, 80s…">
+      </label>
+      <div id="compilationPreview" class="compilationPreview" aria-live="polite"></div>
+      <div class="customLabelActions">
+        <button id="addCompilationSelected" type="button" class="primaryButton">Add selected labels</button>
+        <button id="addCompilationAlphabet" type="button" class="secondaryButton">Add A–Z set</button>
+        <button id="addCompilationNumbers" type="button" class="secondaryButton">Add 0–9 set</button>
+        <button id="addCompilationDecades" type="button" class="secondaryButton">Add decades</button>
+      </div>`);
+    const renderExample = () => {
+      const genre = $('#compilationGenre')?.value || '';
+      const custom = ($('#compilationCustomTitle')?.value || '').trim();
+      const chosen = $('.compilationChoice:checked').map(el => el.value);
+      const title = custom || chosen[0] || 'A';
+      const element = $('#compilationPreview');
+      if (element) element.innerHTML = `<div class="compilationSample"><small>${escapeHtml(genre)}</small><strong>${escapeHtml(title)}</strong><small>COMPILATIONS</small></div>`;
+    };
+    const add = titles => {
+      const genre = ($('#compilationGenre')?.value || '').trim();
+      const unique = [...new Set(titles.map(title => String(title).trim()).filter(Boolean))];
+      if (!genre) return alert('Choose a genre.');
+      if (!unique.length) return alert('Choose at least one heading.');
+      unique.forEach(name => state.queue.push({
+        uid: safeId(), sourceId: '', mode: state.mode, name,
+        genre, primarySubgenre: 'COMPILATIONS', secondarySubgenre: '',
+        showGenre: true, showSubgenres: true, compilationDivider: true
+      }));
+      sortQueueAlphabetically();
+      saveQueue();
+      closeModal();
+    };
+    on('#compilationGenre', 'change', renderExample);
+    on('#compilationCustomTitle', 'input', renderExample);
+    $('.compilationChoice').forEach(input => input.addEventListener('change', renderExample));
+    on('#addCompilationSelected', 'click', () => add([
+      ...$('.compilationChoice:checked').map(el => el.value),
+      ($('#compilationCustomTitle')?.value || '').trim()
+    ]));
+    on('#addCompilationAlphabet', 'click', () => add(alphabet));
+    on('#addCompilationNumbers', 'click', () => add(numbers));
+    on('#addCompilationDecades', 'click', () => add(decades));
+    renderExample();
   }
 
   function customLabel() {
@@ -936,6 +1001,7 @@
     on('#customBtn', 'click', customLabel);
     on('#alphabetDividers', 'click', () => showCharacterDividers('alphabet'));
     on('#numberDividers', 'click', () => showCharacterDividers('number'));
+    on('#compilationDividers', 'click', showCompilationDividers);
     on('#addTag', 'click', () => addTagValues($('#priceInput')?.value || '', $('#productInput')?.value || ''));
     on('#addTreasureTag', 'click', addTreasureTag);
     on('#treasureSubheader', 'input', renderTreasurePreview);
