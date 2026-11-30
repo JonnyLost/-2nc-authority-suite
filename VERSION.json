@@ -1,6 +1,6 @@
 {
-  "version": "4.44.16",
-  "name": "Genre Compilation Dividers",
-  "release": "2NC Authority Suite GitHub v4.44.16",
-  "notes": "Adds compilation divider builder for CD/Vinyl: selected genre top, letters/numbers/decades/custom heading center, COMPILATIONS bottom; supports batch sets and print/PDF."
+  "version": "4.44.17",
+  "name": "Compilation Modal Navigation Fix",
+  "release": "2NC Authority Suite GitHub v4.44.17",
+  "notes": "Always-visible close button and title for scrollable mobile dialogs, plus improved compilation selector contrast and responsive layout."
 }
