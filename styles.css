@@ -656,3 +656,16 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #modal.modal:not(.hidden){padding:8px 10px max(8px,env(safe-area-inset-bottom))!important}
  #modal .modalCard{max-height:calc(100dvh - 16px - env(safe-area-inset-bottom))!important}
 }
+
+/* v4.44.20: Music Authority section divider templates in the normal CD/vinyl workflow */
+.dividerEditFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:14px;margin:12px 0;background:#f9f7f5;border:1px solid #e1d8d5;border-radius:13px;min-width:0}
+.dividerEditFields>strong,.dividerEditFields>small,.dividerEditFields>button{grid-column:1/-1}
+.dividerEditFields>strong{color:#30272c;font-weight:800;font-size:14px}
+.dividerEditFields label{display:flex;flex-direction:column;gap:5px;color:#54474e;font-size:12px;font-weight:750;min-width:0}
+.dividerEditFields input{width:100%;min-width:0;box-sizing:border-box;border:1px solid #d5c9ce;border-radius:10px;background:#fff;color:#282026;min-height:43px;padding:10px;font:inherit;font-size:15px}
+.dividerEditFields>small{font-size:11px;line-height:1.35;color:#72656b}
+.dividerEditFields>button{margin:0;padding:11px 12px}
+.musicDividerTools>#browseSectionDividers,.musicDividerTools>#browseSeasonalDividers{grid-column:auto;white-space:normal}
+.label.dividerTemplate .musicArtist{font-size:clamp(30px,7vw,49px)!important;line-height:1!important}
+.label.cdLabel.dividerTemplate .musicArtist{font-size:clamp(24px,6vw,41px)!important}
+@media(max-width:420px){.dividerEditFields{grid-template-columns:1fr}.dividerEditFields label{grid-column:1/-1}.musicDividerTools>button{font-size:12px}}
