@@ -1,11 +1,11 @@
 window.APP_CONFIG = Object.freeze({
   name: '2NC Authority Suite',
-  version: '4.44.18',
-  build: '2026-11-30-modal-overlay-stacking-fix',
+  version: '4.44.19',
+  build: '2026-11-30-compilation-checkbox-queue-fix',
   schema: 3,
   databaseName: '2nc-authority-db-v3',
   legacyDatabaseNames: ['2nc-authority-db-v2-5'],
-  cacheName: '2nc-authority-suite-v4.44.18',
+  cacheName: '2nc-authority-suite-v4.44.19',
   essentialComicDividerIds: Object.freeze([
     // DC
     "CHR-00025", // Aquaman
