@@ -68,7 +68,7 @@
     const genre = item.showGenre === false ? '' : ascii(item.genre || '').toUpperCase();
     const sub = item.showSubgenres === false ? '' : ascii([item.primarySubgenre || item.subgenre, item.secondarySubgenre].filter(Boolean).join(' / '));
     if (kind !== 'vinyl') {
-      const genreSize = 6.5, subSize = 5.5, mainSize = 12.5;
+      const genreSize = 6.5, subSize = 5.5, mainSize = item.dividerTemplate && String(item.name || '').length <= 5 ? 17 : 12.5;
       if (genre) drawCentered(page, fonts.bold, genre, centerX, y + height - genreSize - 5, width - 12, genreSize, 4, colors.muted);
       const fitted = fitSize(fonts.bold, ascii(item.name), width - 12, mainSize, 6);
       drawCentered(page, fonts.bold, item.name, centerX, y + (height - fitted) / 2 - 1, width - 12, mainSize, 6, colors.black);
@@ -82,7 +82,7 @@
     const top = genre ? height - 20 : height - 7;
     const available = top - bottom;
     const name = ascii(item.name || '');
-    let size = !genre && !sub ? 23 : 19;
+    let size = item.dividerTemplate && name.length <= 5 ? 24 : (!genre && !sub ? 23 : 19);
     let lines = [];
     while (size >= 7) {
       const directWidth = fonts.bold.widthOfTextAtSize(name, size);
