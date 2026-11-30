@@ -1,6 +1,6 @@
 {
-  "version": "4.44.18",
-  "name": "Modal Header Overlay Fix",
-  "release": "2NC Authority Suite GitHub v4.44.18",
-  "notes": "Raises modal above sticky Authority Suite header and preserves an accessible close button for compilation and other dialogs."
+  "version": "4.44.19",
+  "name": "Compilation Queue Button Fix",
+  "release": "2NC Authority Suite GitHub v4.44.19",
+  "notes": "Fixes checkbox selection errors that prevented compilation divider button handlers from initializing; supports selected and complete alphabet, number, and decade sets."
 }
