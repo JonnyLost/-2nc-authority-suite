@@ -100,7 +100,7 @@
         <select id="sortFilter"><option value="name">Sort: Name A–Z</option><option value="category">Sort: Genre</option><option value="level">Sort: Divider level</option></select>
         <button id="clearSearch">Clear</button>
       </div>
-      <div id="musicDividerTools" class="musicDividerTools hidden"><span>Section dividers</span><button type="button" id="alphabetDividers" class="secondaryButton">A–Z alphabet</button><button type="button" id="numberDividers" class="secondaryButton">0–9 numbers</button><button type="button" id="compilationDividers" class="secondaryButton">Compilations</button></div>
+      <div id="musicDividerTools" class="musicDividerTools hidden"><span>Browse music labels</span><button type="button" id="browseSectionDividers" class="secondaryButton">Letters, numbers &amp; decades</button><button type="button" id="browseSeasonalDividers" class="secondaryButton">Seasonal</button></div>
       <div class="resultMeta"><span id="resultCount">0 results</span><button id="addAll">Add all</button></div>
       <div id="results" class="results"></div>
     </section>
@@ -112,7 +112,15 @@
         <button type="button" id="applyMusicSettingsAll" class="secondaryButton musicApplyAll" disabled>Apply to all queued music labels</button>
         <small id="musicBulkFeedback" class="musicBulkFeedback" role="status" aria-live="polite"></small>
       </div>
-      <div id="comicLabelToggles" class="comicLabelToggles hidden">
+      <div id="dividerEditFields" class="dividerEditFields hidden">
+  <strong>Customize this divider</strong>
+  <label>Header / genre<input id="dividerGenre" list="dividerGenreOptions" type="text" maxlength="60" placeholder="Rock, Pop, Seasonal…"><datalist id="dividerGenreOptions"></datalist></label>
+  <label>Subgenre<input id="dividerSubgenre" list="dividerSubgenreOptions" type="text" maxlength="70" placeholder="Compilations, Holiday, Soundtracks…"><datalist id="dividerSubgenreOptions"><option value="Compilations"></option><option value="Seasonal"></option><option value="Holiday"></option><option value="Soundtracks"></option><option value="Various Artists"></option><option value="Greatest Hits"></option><option value="Christmas"></option><option value="Halloween"></option></datalist></label>
+  <small>Changes customize the selected print label, not the master authority database.</small>
+  <button type="button" id="applyDividerAll" class="secondaryButton">Apply header and subgenre to queued dividers</button>
+  <small id="dividerBulkFeedback" role="status" aria-live="polite"></small>
+</div>
+<div id="comicLabelToggles" class="comicLabelToggles hidden">
         <label class="eraToggle"><input id="showComicAuthority" type="checkbox" checked><span>Show authority name above series title</span></label>
         <label class="eraToggle"><input id="showComicEra" type="checkbox" checked><span>Show publishing era or imprint in corner</span></label>
       </div>
