@@ -609,3 +609,18 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
   .searchPanel .filters>#comicTypeFilter.hidden{display:none!important}
 }
 @media(max-width:380px){.musicDividerTools{gap:7px}.musicDividerTools>button{font-size:12px;padding-inline:4px}}
+
+/* v4.44.16 — Compilation divider builder */
+.musicDividerTools>#compilationDividers{grid-column:1/-1}
+.compilationGenreLabel{display:flex;flex-direction:column;gap:7px;margin:14px 0;font-weight:700}
+.compilationGenreLabel select,.compilationGenreLabel input{width:100%;min-height:45px;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px}
+.compilationChoiceGroups{display:grid;gap:10px}
+.compilationGroup{min-width:0;margin:0;padding:9px 10px 12px;border:1px solid var(--line);border-radius:12px}
+.compilationGroup legend{font-weight:800;padding:0 6px}
+.compilationGroup .characterDividerGrid{margin:3px 0 0;grid-template-columns:repeat(auto-fit,minmax(46px,1fr))}
+.compilationGroup .characterDividerGrid label{background:var(--panel2);border-color:var(--line)}
+.compilationPreview{display:flex;align-items:center;justify-content:center;margin:12px 0 18px;background:#272a30;border-radius:12px;padding:15px}
+.compilationSample{display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:white;color:#141414;border-radius:3px;border:1px solid #aaa;width:min(100%,320px);min-height:110px;box-sizing:border-box;padding:9px}
+.compilationSample small{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.compilationSample strong{font-size:35px;font-weight:900;line-height:1.05;overflow-wrap:anywhere;text-align:center}
+.compilationChoiceGroups+.compilationGenreLabel{margin-top:15px}
