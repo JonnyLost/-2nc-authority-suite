@@ -107,7 +107,7 @@
   function findLookupMatches() {
     const query = state.lookupQuery.trim();
     if (query.length < 2) return [];
-    const data = state.lookupKind === 'comic' ? state.comic : state.music;
+    const data = state.lookupKind === 'comic' ? state.comic : state.music.filter(row => !row.dividerTemplate);
     return data.map(row => ({ row, score: lookupScore(row, state.lookupKind, query) }))
       .filter(item => item.score >= 48)
       .sort((a, b) => b.score - a.score || String(a.row.display || a.row.name || '').localeCompare(String(b.row.display || b.row.name || '')))
@@ -170,7 +170,7 @@
   }
 
   function currentData() { return state.mode === 'comic' ? state.comic : state.music; }
-  function recordCategory(row) { return state.mode === 'comic' ? (row.publisher || 'Unknown Publisher') : (row.genre || 'Uncategorized'); }
+  function recordCategory(row) { return state.mode === 'comic' ? (row.publisher || 'Unknown Publisher') : (row.dividerTemplate ? (row.category || 'Section Dividers') : (row.genre || 'Uncategorized')); }
   // Group entries supplement, rather than replace, the exact publisher values.
   const comicPublisherGroups = [
     { value: '@publisher:dc', label: 'All DC', names: new Set([
@@ -198,13 +198,14 @@
       ? (row.primary
         ? [row.publisher, 'Primary authority', comicYearRange(row), row.id].filter(Boolean).join(' · ')
         : [row.parent || 'Standalone', comicMarker(row), comicYearRange(row), row.publisher, row.type, row.id].filter(Boolean).join(' · '))
+      : row.dividerTemplate ? [row.dividerGroup || row.category || 'Section Dividers', 'Divider template', row.primarySubgenre].filter(Boolean).join(' · ')
       : [row.genre, musicSubgenreLine(row), row.level].filter(Boolean).join(' · ');
   }
   function matches(row) {
     const query = state.query.toLowerCase();
     const haystack = state.mode === 'comic'
       ? [row.display, row.parent, row.series, row.printedTitle, row.publishingEra, row.publishingLine, row.startYear, row.endYear, row.publisher, row.type, row.id].join(' ')
-      : [row.name, row.display, row.genre, row.primarySubgenre || row.subgenre, row.secondarySubgenre, row.type].join(' ');
+      : [row.name, row.display, row.genre, row.category, row.dividerGroup, row.primarySubgenre || row.subgenre, row.secondarySubgenre, row.type].join(' ');
     return (!query || haystack.toLowerCase().includes(query))
       && (!state.level || row.level === state.level)
       && matchesCategory(row)
@@ -225,7 +226,14 @@
     requireElement('#results').innerHTML = rows.map((row, index) => `<div class="resultCard ${state.selected && state.selected.id === row.id ? 'selected' : ''}" data-index="${index}"><div><strong>${escapeHtml(resultName(row))}</strong><br><small>${escapeHtml(resultSub(row))}</small></div><span class="badge">${escapeHtml(row.level || row.type || '')}</span></div>`).join('') || '<div class="empty">No matching records</div>';
     $$('.resultCard').forEach(element => element.addEventListener('click', () => {
       state.editingQueueIndex = null;
-      state.selected = rows[Number(element.dataset.index)];
+      const picked = rows[Number(element.dataset.index)];
+      state.selected = picked?.dividerTemplate ? { ...picked } : picked;
+      if (state.selected?.dividerTemplate) {
+        state.showMusicGenre = true;
+        state.showMusicSubgenres = true;
+        if ($('#showMusicGenre')) $('#showMusicGenre').checked = true;
+        if ($('#showMusicSubgenres')) $('#showMusicSubgenres').checked = true;
+      }
       renderResults(); renderPreview();
     }));
   }
@@ -236,6 +244,7 @@
     const addButton = requireElement('#addSelected');
     const hierarchy = $('#addHierarchy');
     if (!state.selected) {
+      show('#dividerEditFields', false);
       box.className = `label ${state.mode === 'cd' ? 'cdLabel' : state.mode === 'comic' ? 'comicLabel' : 'vinylLabel'}`;
       box.innerHTML = '<strong>Select a record</strong>';
       addButton.disabled = true;
@@ -247,6 +256,20 @@
     addButton.disabled = false;
     addButton.textContent = state.editingQueueIndex === null ? 'Add selected to queue' : 'Update queued label';
     const row = state.selected;
+    const editingDivider = (state.mode === 'cd' || state.mode === 'vinyl') && Boolean(row.dividerTemplate);
+    show('#dividerEditFields', editingDivider);
+    if (editingDivider) {
+      const genreInput = $('#dividerGenre');
+      const subInput = $('#dividerSubgenre');
+      if (genreInput && document.activeElement !== genreInput) genreInput.value = row.genre || '';
+      if (subInput && document.activeElement !== subInput) subInput.value = row.primarySubgenre || '';
+      const apply = $('#applyDividerAll');
+      if (apply) {
+        const count = state.queue.filter(item => item.mode === state.mode && item.dividerTemplate).length;
+        apply.disabled = !count;
+        apply.textContent = count ? 'Apply to ' + count + ' queued divider' + (count === 1 ? '' : 's') : 'No dividers queued yet';
+      }
+    }
     if (state.mode === 'comic') {
       box.className = `label comicLabel ${row.primary ? 'primaryComic' : ''} ${lengthClass(row.primary ? row.display : comicPrintTitle(row))}`;
       box.innerHTML = row.primary
@@ -256,7 +279,7 @@
     } else {
       const genre = (row.compilationDivider || state.showMusicGenre) && row.genre;
       const subgenres = (row.compilationDivider || state.showMusicSubgenres) && musicSubgenreLine(row);
-      box.className = `label ${state.mode === 'cd' ? 'cdLabel' : 'vinylLabel'} ${lengthClass(row.name)} ${!genre && !subgenres ? 'artistOnly' : ''} ${row.dividerSymbol ? 'characterDivider' : ''}`;
+      box.className = `label ${state.mode === 'cd' ? 'cdLabel' : 'vinylLabel'} ${lengthClass(row.name)} ${!genre && !subgenres ? 'artistOnly' : ''} ${row.dividerSymbol ? 'characterDivider' : ''} ${row.dividerTemplate ? 'dividerTemplate' : ''}`;
       box.innerHTML = `${genre ? '<div class="musicGenre">' + escapeHtml(row.genre) + '</div>' : ''}<strong class="musicArtist">${escapeHtml(row.name)}</strong>${subgenres ? '<div class="musicSubgenres">' + escapeHtml(subgenres) + '</div>' : ''}`;
       const name = box.querySelector('.musicArtist');
       if (name && (state.mode === 'vinyl' || state.mode === 'cd')) requestAnimationFrame(() => {
@@ -273,14 +296,14 @@
       });
       if (hierarchy) hierarchy.classList.add('hidden');
     }
-    text('#selectedDetails', resultSub(row));
+    text('#selectedDetails', row.dividerTemplate ? 'Set the header and subgenre above, then add this divider to your queue.' : resultSub(row));
   }
 
   function queueRecord(row, existingUid = '', modeOverride = '') {
     const targetMode = modeOverride || state.mode;
     return targetMode === 'comic'
       ? { uid: existingUid || safeId(), sourceId: row.id || row.sourceId || '', mode: 'comic', primary: row.primary, showAuthority: state.showComicAuthority, showMarker: state.showComicEra, parent: row.parent || '', series: row.primary ? row.display : comicPrintTitle(row), canonicalSeries: row.series || '', printedTitle: row.primary ? row.display : comicPrintTitle(row), publishingEra: row.publishingEra || '', publishingLine: row.publishingLine || '', startYear: row.startYear || '', endYear: row.endYear || '', name: row.display || row.name, publisher: row.publisher || '' }
-      : { uid: existingUid || safeId(), sourceId: row.id || row.sourceId || '', mode: targetMode, showGenre: row.compilationDivider ? true : row.dividerSymbol ? false : state.showMusicGenre, showSubgenres: row.compilationDivider ? true : row.dividerSymbol ? false : state.showMusicSubgenres, dividerSymbol: Boolean(row.dividerSymbol), compilationDivider: Boolean(row.compilationDivider), name: row.name || row.display, genre: row.genre || '', primarySubgenre: row.primarySubgenre || row.subgenre || '', secondarySubgenre: row.secondarySubgenre || '' };
+      : { uid: existingUid || safeId(), sourceId: row.id || row.sourceId || '', mode: targetMode, showGenre: row.compilationDivider ? true : row.dividerSymbol ? false : state.showMusicGenre, showSubgenres: row.compilationDivider ? true : row.dividerSymbol ? false : state.showMusicSubgenres, dividerSymbol: Boolean(row.dividerSymbol), compilationDivider: Boolean(row.compilationDivider), dividerTemplate: Boolean(row.dividerTemplate), category: row.category || '', dividerGroup: row.dividerGroup || '', name: row.name || row.display, genre: row.genre || '', primarySubgenre: row.primarySubgenre || row.subgenre || '', secondarySubgenre: row.secondarySubgenre || '' };
   }
 
   function addLookupToQueue() {
@@ -337,7 +360,7 @@
   function renderQueue() {
     text('#queuePill', `${state.queue.length.toLocaleString()} queued`);
     updateMusicBulkAction();
-    requireElement('#queue').innerHTML = state.queue.map((row, index) => `<div class="queueItem" data-index="${index}" role="button" tabindex="0" aria-label="Reopen ${escapeHtml(row.mode === 'comic' ? (row.primary ? row.name : row.series) : row.mode === 'instrument' || row.mode === 'treasure' ? row.product : row.name)}"><div><strong>${escapeHtml(row.mode === 'comic' ? (row.primary ? row.name : row.series) : row.mode === 'instrument' || row.mode === 'treasure' ? row.product : row.name)}</strong><br><small>${escapeHtml(row.mode === 'comic' ? (row.primary ? 'Primary authority' : [row.parent, row.showMarker === false ? '' : comicMarker(row)].filter(Boolean).join(' · ')) : row.mode === 'instrument' ? row.price : row.mode === 'treasure' ? '2NC TREASURES' : row.compilationDivider ? row.genre + ' · COMPILATIONS · ' + row.mode.toUpperCase() : row.mode.toUpperCase())}</small></div><button data-index="${index}" aria-label="Remove">×</button></div>`).join('') || '<div class="empty">Your print queue is empty.</div>';
+    requireElement('#queue').innerHTML = state.queue.map((row, index) => `<div class="queueItem" data-index="${index}" role="button" tabindex="0" aria-label="Reopen ${escapeHtml(row.mode === 'comic' ? (row.primary ? row.name : row.series) : row.mode === 'instrument' || row.mode === 'treasure' ? row.product : row.name)}"><div><strong>${escapeHtml(row.mode === 'comic' ? (row.primary ? row.name : row.series) : row.mode === 'instrument' || row.mode === 'treasure' ? row.product : row.name)}</strong><br><small>${escapeHtml(row.mode === 'comic' ? (row.primary ? 'Primary authority' : [row.parent, row.showMarker === false ? '' : comicMarker(row)].filter(Boolean).join(' · ')) : row.mode === 'instrument' ? row.price : row.mode === 'treasure' ? '2NC TREASURES' : row.compilationDivider ? row.genre + ' · COMPILATIONS · ' + row.mode.toUpperCase() : row.dividerTemplate ? [row.genre || 'No header', row.primarySubgenre || 'No subgenre', row.mode.toUpperCase()].join(' · ') : row.mode.toUpperCase())}</small></div><button data-index="${index}" aria-label="Remove">×</button></div>`).join('') || '<div class="empty">Your print queue is empty.</div>';
     $$('.queueItem').forEach(item => {
       item.addEventListener('click', event => { if (!event.target.closest('button')) reopenQueueItem(Number(item.dataset.index)); });
       item.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); reopenQueueItem(Number(item.dataset.index)); } });
@@ -388,7 +411,7 @@
       state.showMusicSubgenres = item.compilationDivider ? true : item.showSubgenres !== false;
       const genreToggle = $('#showMusicGenre'); if (genreToggle) genreToggle.checked = state.showMusicGenre;
       const subgenreToggle = $('#showMusicSubgenres'); if (subgenreToggle) subgenreToggle.checked = state.showMusicSubgenres;
-      state.selected = { id: item.sourceId || '', dividerSymbol: Boolean(item.dividerSymbol), compilationDivider: Boolean(item.compilationDivider), display: item.name, name: item.name, genre: item.genre || '', primarySubgenre: item.primarySubgenre || '', secondarySubgenre: item.secondarySubgenre || '', level: 'Recommended' };
+      state.selected = { id: item.sourceId || '', dividerSymbol: Boolean(item.dividerSymbol), compilationDivider: Boolean(item.compilationDivider), dividerTemplate: Boolean(item.dividerTemplate), category: item.category || '', dividerGroup: item.dividerGroup || '', type: item.dividerTemplate ? 'Divider' : 'Artist', display: item.name, name: item.name, genre: item.genre || '', primarySubgenre: item.primarySubgenre || '', secondarySubgenre: item.secondarySubgenre || '', level: 'Recommended' };
     }
     renderResults(); renderPreview();
     document.querySelector('.previewPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -417,7 +440,12 @@
       + groups.map(({value, label}) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('')
       + values.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('');
     select.value = state.category;
-    const search = $('#searchInput'); if (search) search.placeholder = comic ? 'Search characters, series, publishers...' : 'Search artists...';
+    const genreHints = $('#dividerGenreOptions');
+    if (!comic && genreHints) {
+      const labels = [...new Set([...state.music.map(row => String(row.genre || '').trim()).filter(Boolean), 'Seasonal'])].sort((a,b) => a.localeCompare(b));
+      genreHints.innerHTML = labels.map(value => '<option value="' + escapeHtml(value) + '"></option>').join('');
+    }
+    const search = $('#searchInput'); if (search) search.placeholder = comic ? 'Search characters, series, publishers...' : 'Search artists or section dividers...';
     const sort = $('#sortFilter');
     if (sort) {
       sort.innerHTML = `<option value="name">Sort: Name A–Z</option><option value="category">Sort: ${comic ? 'Publisher' : 'Genre'}</option><option value="level">Sort: Divider level</option>`;
@@ -476,91 +504,34 @@
   function showModal(title, html) { text('#modalTitle', title); requireElement('#modalBody').innerHTML = html; requireElement('#modal').classList.remove('hidden'); }
   function closeModal() { const modal = $('#modal'); if (modal) modal.classList.add('hidden'); }
 
-  function showCharacterDividers(type) {
+  function browseMusicDividerCategory(category) {
     if (state.mode !== 'cd' && state.mode !== 'vinyl') return;
-    const chars = type === 'number' ? '0123456789'.split('') : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-    const title = type === 'number' ? '0–9 Number Dividers' : 'A–Z Alphabet Dividers';
-    showModal(title, `<p>Select individual dividers or queue the complete set. Characters print large and centered, without genre or subgenre text.</p>
-      <div class="characterDividerGrid">${chars.map(char => `<label><input type="checkbox" class="characterDividerChoice" value="${char}"><span>${char}</span></label>`).join('')}</div>
-      <div class="customLabelActions"><button type="button" id="addCharacterSelected" class="primaryButton">Add selected to queue</button><button type="button" id="addCharacterAll" class="secondaryButton">Add complete ${type === 'number' ? '0–9' : 'A–Z'} set</button></div>`);
-    const addCharacters = characters => {
-      if (!characters.length) return alert('Select at least one character.');
-      for (const char of characters) state.queue.push({
-        uid: safeId(), sourceId: '', mode: state.mode, name: char,
-        genre: '', primarySubgenre: '', secondarySubgenre: '',
-        showGenre: false, showSubgenres: false, dividerSymbol: true
-      });
-      sortQueueAlphabetically();
-      saveQueue();
-      closeModal();
-    };
-    on('#addCharacterSelected', 'click', () => addCharacters($('.characterDividerChoice:checked').map(el => el.value)));
-    on('#addCharacterAll', 'click', () => addCharacters(chars));
+    state.category = category;
+    state.query = '';
+    state.level = '';
+    state.selected = null;
+    state.editingQueueIndex = null;
+    if ($('#categoryFilter')) $('#categoryFilter').value = category;
+    if ($('#searchInput')) $('#searchInput').value = '';
+    if ($('#levelFilter')) $('#levelFilter').value = '';
+    renderResults();
+    renderPreview();
   }
 
-  function showCompilationDividers() {
-    if (!['cd', 'vinyl'].includes(state.mode)) return;
-    const genres = [...new Set(state.music.map(item => String(item.genre || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-    const selectedGenre = genres.includes(state.category) ? state.category : (genres.includes('Rock') ? 'Rock' : genres[0] || '');
-    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-    const numbers = '0123456789'.split('');
-    const decades = ['1920s','1930s','1940s','1950s','1960s','1970s','1980s','1990s','2000s','2010s','2020s'];
-    const groups = [
-      { label: 'Letters A–Z', items: alphabet },
-      { label: 'Numbers 0–9', items: numbers },
-      { label: 'Decades', items: decades }
-    ];
-    showModal('Compilation dividers', `
-      <p>Choose a music genre, then the headings you need. Each label prints the genre at the top, the selected heading in large type, and COMPILATIONS beneath.</p>
-      <label class="compilationGenreLabel">Genre
-        <select id="compilationGenre">${genres.map(genre => `<option value="${escapeHtml(genre)}" ${genre === selectedGenre ? 'selected' : ''}>${escapeHtml(genre)}</option>`).join('')}</select>
-      </label>
-      <div class="compilationChoiceGroups">
-        ${groups.map(group => `<fieldset class="compilationGroup"><legend>${group.label}</legend><div class="characterDividerGrid">${group.items.map(value => `<label><input type="checkbox" class="compilationChoice" value="${value}"><span>${value}</span></label>`).join('')}</div></fieldset>`).join('')}
-      </div>
-      <label class="compilationGenreLabel">Other heading (optional)
-        <input id="compilationCustomTitle" maxlength="40" placeholder="Soundtracks, Various Artists, 80s…">
-      </label>
-      <div id="compilationPreview" class="compilationPreview" aria-live="polite"></div>
-      <div class="customLabelActions">
-        <button id="addCompilationSelected" type="button" class="primaryButton">Add selected labels</button>
-        <button id="addCompilationAlphabet" type="button" class="secondaryButton">Add A–Z set</button>
-        <button id="addCompilationNumbers" type="button" class="secondaryButton">Add 0–9 set</button>
-        <button id="addCompilationDecades" type="button" class="secondaryButton">Add decades</button>
-      </div>`);
-    const renderExample = () => {
-      const genre = $('#compilationGenre')?.value || '';
-      const custom = ($('#compilationCustomTitle')?.value || '').trim();
-      const chosen = $('.compilationChoice:checked').map(el => el.value);
-      const title = custom || chosen[0] || 'A';
-      const element = $('#compilationPreview');
-      if (element) element.innerHTML = `<div class="compilationSample"><small>${escapeHtml(genre)}</small><strong>${escapeHtml(title)}</strong><small>COMPILATIONS</small></div>`;
-    };
-    const add = titles => {
-      const genre = ($('#compilationGenre')?.value || '').trim();
-      const unique = [...new Set(titles.map(title => String(title).trim()).filter(Boolean))];
-      if (!genre) return alert('Choose a genre.');
-      if (!unique.length) return alert('Choose at least one heading.');
-      unique.forEach(name => state.queue.push({
-        uid: safeId(), sourceId: '', mode: state.mode, name,
-        genre, primarySubgenre: 'COMPILATIONS', secondarySubgenre: '',
-        showGenre: true, showSubgenres: true, compilationDivider: true
-      }));
-      sortQueueAlphabetically();
-      saveQueue();
-      closeModal();
-    };
-    on('#compilationGenre', 'change', renderExample);
-    on('#compilationCustomTitle', 'input', renderExample);
-    $('.compilationChoice').forEach(input => input.addEventListener('change', renderExample));
-    on('#addCompilationSelected', 'click', () => add([
-      ...$('.compilationChoice:checked').map(el => el.value),
-      ($('#compilationCustomTitle')?.value || '').trim()
-    ]));
-    on('#addCompilationAlphabet', 'click', () => add(alphabet));
-    on('#addCompilationNumbers', 'click', () => add(numbers));
-    on('#addCompilationDecades', 'click', () => add(decades));
-    renderExample();
+  function applyDividerFieldsToQueued() {
+    const source = state.selected;
+    if (!source?.dividerTemplate || !['cd','vinyl'].includes(state.mode)) return;
+    const matching = state.queue.filter(row => row.dividerTemplate && row.mode === state.mode);
+    matching.forEach(row => {
+      row.genre = source.genre || '';
+      row.primarySubgenre = source.primarySubgenre || '';
+      row.secondarySubgenre = '';
+      row.showGenre = state.showMusicGenre;
+      row.showSubgenres = state.showMusicSubgenres;
+    });
+    if (!matching.length) return;
+    saveQueue();
+    text('#dividerBulkFeedback', 'Updated ' + matching.length + ' queued divider' + (matching.length === 1 ? '' : 's') + '.');
   }
 
   function customLabel() {
@@ -999,9 +970,22 @@
     on('#sendStationBtn', 'click', () => sendToStation().catch(error => alert(error.message)));
     on('#calibrationBtn', 'click', () => { try { LabelEngine.printCalibration(state.mode === 'manager' ? 'vinyl' : state.mode, printStock(state.mode)); } catch (error) { alert(error.message); } });
     on('#customBtn', 'click', customLabel);
-    on('#alphabetDividers', 'click', () => showCharacterDividers('alphabet'));
-    on('#numberDividers', 'click', () => showCharacterDividers('number'));
-    on('#compilationDividers', 'click', showCompilationDividers);
+    on('#browseSectionDividers', 'click', () => browseMusicDividerCategory('Section Dividers'));
+    on('#browseSeasonalDividers', 'click', () => browseMusicDividerCategory('Seasonal'));
+    on('#dividerGenre', 'input', event => {
+      if (!state.selected?.dividerTemplate) return;
+      state.selected.genre = event.target.value;
+      text('#dividerBulkFeedback', '');
+      renderPreview();
+    });
+    on('#dividerSubgenre', 'input', event => {
+      if (!state.selected?.dividerTemplate) return;
+      state.selected.primarySubgenre = event.target.value;
+      state.selected.secondarySubgenre = '';
+      text('#dividerBulkFeedback', '');
+      renderPreview();
+    });
+    on('#applyDividerAll', 'click', applyDividerFieldsToQueued);
     on('#addTag', 'click', () => addTagValues($('#priceInput')?.value || '', $('#productInput')?.value || ''));
     on('#addTreasureTag', 'click', addTreasureTag);
     on('#treasureSubheader', 'input', renderTreasurePreview);
