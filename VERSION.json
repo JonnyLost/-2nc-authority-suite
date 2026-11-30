@@ -1,6 +1,6 @@
 {
-  "version": "4.44.19",
-  "name": "Compilation Queue Button Fix",
-  "release": "2NC Authority Suite GitHub v4.44.19",
-  "notes": "Fixes checkbox selection errors that prevented compilation divider button handlers from initializing; supports selected and complete alphabet, number, and decade sets."
+  "version": "4.44.20",
+  "name": "Music Authority Divider Database and Seasonal",
+  "release": "2NC Authority Suite GitHub v4.44.20",
+  "notes": "Adds 55 built-in music divider templates (A–Z, 0–9, decades and Seasonal), searchable through the standard CD/Vinyl Music Authority lists; editable header and subgenre in normal label preview and queue. Replaces compilation popup."
 }
