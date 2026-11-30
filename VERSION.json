@@ -1,6 +1,6 @@
 {
-  "version": "4.44.17",
-  "name": "Compilation Modal Navigation Fix",
-  "release": "2NC Authority Suite GitHub v4.44.17",
-  "notes": "Always-visible close button and title for scrollable mobile dialogs, plus improved compilation selector contrast and responsive layout."
+  "version": "4.44.18",
+  "name": "Modal Header Overlay Fix",
+  "release": "2NC Authority Suite GitHub v4.44.18",
+  "notes": "Raises modal above sticky Authority Suite header and preserves an accessible close button for compilation and other dialogs."
 }
