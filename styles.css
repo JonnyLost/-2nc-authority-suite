@@ -646,3 +646,13 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  .modalHeader{padding:10px 12px}
  .modalCard #modalBody{padding:13px 14px 22px}
 }
+
+/* v4.44.18: fix compilation dialog hidden behind sticky suite header */
+#modal.modal:not(.hidden){position:fixed!important;inset:0!important;z-index:1500!important;isolation:isolate;display:grid!important;place-items:center!important}
+#modal .modalCard{max-height:calc(100dvh - 24px)!important}
+#modal .modalHeader{position:relative;z-index:2;flex-shrink:0}
+#modal .modalClose{touch-action:manipulation}
+@media(max-width:700px){
+ #modal.modal:not(.hidden){padding:8px 10px max(8px,env(safe-area-inset-bottom))!important}
+ #modal .modalCard{max-height:calc(100dvh - 16px - env(safe-area-inset-bottom))!important}
+}
