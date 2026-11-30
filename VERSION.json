@@ -1,6 +1,6 @@
 {
-  "version": "4.44.15",
-  "name": "Mobile CD & Vinyl Layout Fix",
-  "release": "2NC Authority Suite GitHub v4.44.15",
-  "notes": "Keeps A–Z and 0–9 dividers, places the two controls side by side, and fixes mobile filter overflow."
+  "version": "4.44.16",
+  "name": "Genre Compilation Dividers",
+  "release": "2NC Authority Suite GitHub v4.44.16",
+  "notes": "Adds compilation divider builder for CD/Vinyl: selected genre top, letters/numbers/decades/custom heading center, COMPILATIONS bottom; supports batch sets and print/PDF."
 }
