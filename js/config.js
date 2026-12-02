@@ -1,7 +1,7 @@
 window.APP_CONFIG = Object.freeze({
   name: '2NC Authority Suite',
   version: '4.45.2',
-  build: '2026-12-02-simplified-mobile-workflow-selector-fix',
+  build: '2026-12-02-simplified-mobile-workflow-selector-fix-selector-fix',
   schema: 3,
   databaseName: '2nc-authority-db-v3',
   legacyDatabaseNames: ['2nc-authority-db-v2-5'],
