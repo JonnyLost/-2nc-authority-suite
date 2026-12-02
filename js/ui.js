@@ -365,7 +365,7 @@
     text('#mobilePrintCount', state.queue.length ? state.queue.length + ' label' + (state.queue.length === 1 ? '' : 's') + ' ready' : 'Queue is empty');
     document.body.dataset.mobileTab = state.mobileTab;
     document.body.dataset.mobilePreview = state.mobilePreviewOpen ? 'true' : 'false';
-    show('#mobileBottomNav', window.innerWidth <= 700);
+    show('#mobileBottomNav', window.innerWidth <= 700 && !['station','manager'].includes(state.mode));
     show('#mobileFlowHeader', window.innerWidth <= 700 && state.mobileTab === 'search' && state.mobilePreviewOpen);
     show('#mobilePrintHeader', window.innerWidth <= 700 && state.mobileTab === 'print');
     Array.from(document.querySelectorAll('[data-mobile-tab]')).forEach(button => button.classList.toggle('active', button.dataset.mobileTab === state.mobileTab));
@@ -373,8 +373,9 @@
 
   function setMobileTab(tab) {
     if (window.innerWidth > 700) return;
+    if (!['search','queue','print'].includes(tab)) return;
     state.mobileTab = tab; state.mobilePreviewOpen = false; updateMobileNav();
-    requestAnimationFrame(() => { if (tab === 'queue') $('#queuePanel')?.scrollIntoView({behavior:'smooth',block:'start'}); if (tab === 'print') $('#queuePanel .queueActions')?.scrollIntoView({behavior:'smooth',block:'start'}); });
+    window.scrollTo({top:0,behavior:'instant'});
   }
   function renderQueue() {
     text('#queuePill', `${state.queue.length.toLocaleString()} queued`);
