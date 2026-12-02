@@ -368,7 +368,7 @@
     show('#mobileBottomNav', window.innerWidth <= 700);
     show('#mobileFlowHeader', window.innerWidth <= 700 && state.mobileTab === 'search' && state.mobilePreviewOpen);
     show('#mobilePrintHeader', window.innerWidth <= 700 && state.mobileTab === 'print');
-    $('[data-mobile-tab]').forEach(button => button.classList.toggle('active', button.dataset.mobileTab === state.mobileTab));
+    Array.from(document.querySelectorAll('[data-mobile-tab]')).forEach(button => button.classList.toggle('active', button.dataset.mobileTab === state.mobileTab));
   }
 
   function setMobileTab(tab) {
@@ -979,7 +979,7 @@
     on('#applyMusicSettingsAll', 'click', applyMusicSettingsAll);
     on('#clearQueue', 'click', () => { state.queue = []; saveQueue(); });
     on('#mobileBack', 'click', () => { state.mobilePreviewOpen = false; state.mobileTab = 'search'; updateMobileNav(); });
-    $('[data-mobile-tab]').forEach(button => button.addEventListener('click', () => setMobileTab(button.dataset.mobileTab)));
+    Array.from(document.querySelectorAll('[data-mobile-tab]')).forEach(button => button.addEventListener('click', () => setMobileTab(button.dataset.mobileTab)));
     [['cd', '#cdPrintStock'], ['comic', '#comicPrintStock']].forEach(([mode, selector]) => {
       if ($(selector)) $(selector).value = printStock(mode);
       on(selector, 'change', event => {
