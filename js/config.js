@@ -1008,7 +1008,7 @@ window.APP_CONFIG = Object.freeze({
   ]),
   expectedMinimums: { music: 7350, comic: 17850 },
   bundledFiles: {
-    music: ['data/music.json', 'data/music-section-dividers-v4.45.0.json'],
+    music: ['data/music.json', 'data/music-section-dividers-v4.44.20.json'],
     comic: [
       'data/comics.json',
       'data/comics-v4.19-01.json', 'data/comics-v4.19-02.json', 'data/comics-v4.19-03.json',
