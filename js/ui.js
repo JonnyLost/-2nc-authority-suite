@@ -19,6 +19,7 @@
     mode: 'quick', selected: null, query: '', level: '', category: '', comicType: '', sort: 'name',
     lookupKind: 'comic', lookupQuery: '', lookupMatches: [], lookupSelectedId: '',
     queue: JSON.parse(localStorage.getItem('2ncQueue') || '[]'),
+    mobileTab: 'search', mobilePreviewOpen: false,
     music: [], comic: [], managerDataset: 'music', managerSelected: null,
     stationJobs: [], stationTimer: null, stationBusy: false, editingQueueIndex: null,
     showComicAuthority: localStorage.getItem('2ncShowComicAuthority') !== 'false',
@@ -235,6 +236,7 @@
         if ($('#showMusicSubgenres')) $('#showMusicSubgenres').checked = true;
       }
       renderResults(); renderPreview();
+      if (window.innerWidth <= 700) { state.mobilePreviewOpen = true; state.mobileTab = 'search'; updateMobileNav(); }
     }));
   }
 
@@ -356,7 +358,24 @@
     text('#musicBulkFeedback', `Applied to all ${matching.length} queued ${state.mode === 'cd' ? 'CD' : 'Vinyl'} label${matching.length === 1 ? '' : 's'}.`);
   }
 
-  function saveQueue() { localStorage.setItem('2ncQueue', JSON.stringify(state.queue)); renderQueue(); }
+  function saveQueue() { localStorage.setItem('2ncQueue', JSON.stringify(state.queue)); renderQueue(); updateMobileNav(); }
+
+  function updateMobileNav() {
+    text('#mobileQueueBadge', String(state.queue.length));
+    text('#mobilePrintCount', state.queue.length ? state.queue.length + ' label' + (state.queue.length === 1 ? '' : 's') + ' ready' : 'Queue is empty');
+    document.body.dataset.mobileTab = state.mobileTab;
+    document.body.dataset.mobilePreview = state.mobilePreviewOpen ? 'true' : 'false';
+    show('#mobileBottomNav', window.innerWidth <= 700);
+    show('#mobileFlowHeader', window.innerWidth <= 700 && state.mobileTab === 'search' && state.mobilePreviewOpen);
+    show('#mobilePrintHeader', window.innerWidth <= 700 && state.mobileTab === 'print');
+    $('[data-mobile-tab]').forEach(button => button.classList.toggle('active', button.dataset.mobileTab === state.mobileTab));
+  }
+
+  function setMobileTab(tab) {
+    if (window.innerWidth > 700) return;
+    state.mobileTab = tab; state.mobilePreviewOpen = false; updateMobileNav();
+    requestAnimationFrame(() => { if (tab === 'queue') $('#queuePanel')?.scrollIntoView({behavior:'smooth',block:'start'}); if (tab === 'print') $('#queuePanel .queueActions')?.scrollIntoView({behavior:'smooth',block:'start'}); });
+  }
   function renderQueue() {
     text('#queuePill', `${state.queue.length.toLocaleString()} queued`);
     updateMusicBulkAction();
@@ -466,7 +485,7 @@
 
   function setMode(mode) {
     if (!profiles[mode]) return;
-    state.mode = mode; state.selected = null; state.editingQueueIndex = null; state.query = ''; state.level = ''; state.category = ''; state.comicType = ''; state.sort = 'name';
+    state.mode = mode; state.selected = null; state.editingQueueIndex = null; state.query = ''; state.level = ''; state.category = ''; state.comicType = ''; state.sort = 'name'; state.mobileTab = 'search'; state.mobilePreviewOpen = false;
     document.body.dataset.mode = mode;
     const profile = profiles[mode];
     text('#pageTitle', profile.title); text('#pageSub', profile.sub); updatePrintDimensions();
@@ -482,6 +501,7 @@
     show('#comicLabelToggles', mode === 'comic');
     show('#musicDividerTools', mode === 'vinyl' || mode === 'cd');
     show('#musicLabelToggles', mode === 'vinyl' || mode === 'cd');
+    updateMobileNav();
     updateMusicBulkAction();
     text('#musicBulkFeedback', '');
     if (mode === 'station') {
@@ -958,6 +978,8 @@
     on('#showMusicSubgenres', 'change', event => { state.showMusicSubgenres = event.target.checked; localStorage.setItem('2ncShowMusicSubgenres', String(state.showMusicSubgenres)); text('#musicBulkFeedback', ''); renderPreview(); });
     on('#applyMusicSettingsAll', 'click', applyMusicSettingsAll);
     on('#clearQueue', 'click', () => { state.queue = []; saveQueue(); });
+    on('#mobileBack', 'click', () => { state.mobilePreviewOpen = false; state.mobileTab = 'search'; updateMobileNav(); });
+    $('[data-mobile-tab]').forEach(button => button.addEventListener('click', () => setMobileTab(button.dataset.mobileTab)));
     [['cd', '#cdPrintStock'], ['comic', '#comicPrintStock']].forEach(([mode, selector]) => {
       if ($(selector)) $(selector).value = printStock(mode);
       on(selector, 'change', event => {
@@ -986,6 +1008,7 @@
       renderPreview();
     });
     on('#applyDividerAll', 'click', applyDividerFieldsToQueued);
+    updateMobileNav();
     on('#addTag', 'click', () => addTagValues($('#priceInput')?.value || '', $('#productInput')?.value || ''));
     on('#addTreasureTag', 'click', addTreasureTag);
     on('#treasureSubheader', 'input', renderTreasurePreview);
