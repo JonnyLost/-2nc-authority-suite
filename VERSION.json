@@ -1,6 +1,6 @@
 {
-  "version": "4.45.2",
-  "name": "Simplified Mobile Workflow Selector Fix",
-  "release": "2NC Authority Suite GitHub v4.45.2",
-  "notes": "Fixes mobile navigation initialization by using the list selector for Search, Queue, and Print buttons. Restores startup."
+  "version": "4.45.3",
+  "name": "Simplified Mobile Workflow Final Fix",
+  "release": "2NC Authority Suite GitHub v4.45.3",
+  "notes": "Fixes mobile Search/Queue/Print navigation initialization and corrects version/cache references after the v4.45 mobile refactor."
 }
