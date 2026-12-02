@@ -1,6 +1,6 @@
 {
-  "version": "4.45.0",
-  "name": "Simplified Mobile Workflow",
-  "release": "2NC Authority Suite GitHub v4.45.0",
-  "notes": "Introduces the approved three-step mobile workflow for CD/Vinyl: Search, Preview/Add, and Queue/Print. Desktop layout remains unchanged."
+  "version": "4.45.2",
+  "name": "Simplified Mobile Workflow Selector Fix",
+  "release": "2NC Authority Suite GitHub v4.45.2",
+  "notes": "Fixes mobile navigation initialization by using the list selector for Search, Queue, and Print buttons. Restores startup."
 }
