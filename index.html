@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="2NC Authority">
-  <link rel="manifest" href="manifest.webmanifest?v=4.44.20">
-  <link rel="apple-touch-icon" href="icons/icon-180.png?v=4.44.20">
-  <link rel="stylesheet" href="styles.css?v=4.44.20">
+  <link rel="manifest" href="manifest.webmanifest?v=4.45.0">
+  <link rel="apple-touch-icon" href="icons/icon-180.png?v=4.45.0">
+  <link rel="stylesheet" href="styles.css?v=4.45.0">
   <title>2NC Authority Suite</title>
 </head>
 <body>
@@ -34,7 +34,7 @@
 </div>
 <header class="suite-header apple-pro-header">
   <a class="suite-brand" href="./" aria-label="Open Authority Suite">
-    <img src="icons/icon-192.png?v=4.44.20" alt="2NC">
+    <img src="icons/icon-192.png?v=4.45.0" alt="2NC">
     <span><strong>Authority Suite</strong><small>Buying Authority Reference</small></span>
   </a>
   <div class="suite-live-strip" aria-live="polite">
@@ -91,6 +91,7 @@
         <button type="button" id="quickAddQueue" class="quickQueueButton" disabled>Add to queue</button>
       </div>
     </section>
+    <section class="mobileFlowHeader hidden" id="mobileFlowHeader"><button type="button" id="mobileBack" class="mobileBack">‹ <span>Back to Search</span></button><strong id="mobileFlowTitle">Preview Label</strong></section>
     <section class="panel searchPanel" id="searchPanel">
       <label class="searchBox"><span>⌕</span><input id="searchInput" placeholder="Search artists..."></label>
       <div class="filters filterRow">
@@ -129,7 +130,8 @@
       <button id="addSelected" class="primaryButton" disabled>Add selected to queue</button>
       <button id="addHierarchy" class="secondaryButton hidden">Add full hierarchy</button>
     </section>
-    <section class="panel queuePanel">
+    <section class="mobilePrintHeader hidden" id="mobilePrintHeader"><strong>Print Queue</strong><span id="mobilePrintCount">0 labels ready</span></section>
+    <section class="panel queuePanel" id="queuePanel">
       <div class="panelTitle"><span>Print queue</span><button id="clearQueue">Clear</button></div>
       <button id="customBtn" class="secondaryButton queueCustomButton">＋ Create custom label</button>
       <small class="queueHint">Tap a queued label to reopen and edit it.</small>
@@ -218,17 +220,18 @@
     </section>
   </main>
   </div>
+  <nav class="mobileBottomNav hidden" id="mobileBottomNav" aria-label="Mobile navigation"><button type="button" data-mobile-tab="search" class="active"><span class="mobileNavIcon">⌕</span><span>Search</span></button><button type="button" data-mobile-tab="queue"><span class="mobileNavIcon">≡</span><span>Queue</span><b id="mobileQueueBadge">0</b></button><button type="button" data-mobile-tab="print"><span class="mobileNavIcon">▣</span><span>Print</span></button></nav>
 <div id="modal" class="modal hidden"><div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalHeader"><h2 id="modalTitle"></h2><button type="button" id="closeModal" class="modalClose" aria-label="Close and return">×</button></div><div id="modalBody"></div></div></div>
-<script src="js/config.js?v=4.44.20"></script>
-<script src="js/logger.js?v=4.44.20"></script>
-<script src="js/db.js?v=4.44.20"></script>
-<script src="js/sync.js?v=4.44.20"></script>
-<script src="js/print-station.js?v=4.44.20"></script>
+<script src="js/config.js?v=4.45.0"></script>
+<script src="js/logger.js?v=4.45.0"></script>
+<script src="js/db.js?v=4.45.0"></script>
+<script src="js/sync.js?v=4.45.0"></script>
+<script src="js/print-station.js?v=4.45.0"></script>
 <script src="vendor/pdf-lib.min.js?v=1.17.1"></script>
-<script src="js/pdf.js?v=4.44.20"></script>
-<script src="js/labels.js?v=4.44.20"></script>
-<script src="js/ui.js?v=4.44.20"></script>
-<script src="app.js?v=4.44.20"></script>
+<script src="js/pdf.js?v=4.45.0"></script>
+<script src="js/labels.js?v=4.45.0"></script>
+<script src="js/ui.js?v=4.45.0"></script>
+<script src="app.js?v=4.45.0"></script>
 <script>
   document.addEventListener('click', event => {
     const menu = document.getElementById('app-menu');
