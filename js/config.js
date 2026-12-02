@@ -1,11 +1,11 @@
 window.APP_CONFIG = Object.freeze({
   name: '2NC Authority Suite',
-  version: '4.44.20',
-  build: '2026-11-30-music-divider-database-seasonal',
+  version: '4.45.0',
+  build: '2026-12-02-simplified-mobile-workflow',
   schema: 3,
   databaseName: '2nc-authority-db-v3',
   legacyDatabaseNames: ['2nc-authority-db-v2-5'],
-  cacheName: '2nc-authority-suite-v4.44.20',
+  cacheName: '2nc-authority-suite-v4.45.0',
   essentialComicDividerIds: Object.freeze([
     // DC
     "CHR-00025", // Aquaman
@@ -1008,7 +1008,7 @@ window.APP_CONFIG = Object.freeze({
   ]),
   expectedMinimums: { music: 7350, comic: 17850 },
   bundledFiles: {
-    music: ['data/music.json', 'data/music-section-dividers-v4.44.20.json'],
+    music: ['data/music.json', 'data/music-section-dividers-v4.45.0.json'],
     comic: [
       'data/comics.json',
       'data/comics-v4.19-01.json', 'data/comics-v4.19-02.json', 'data/comics-v4.19-03.json',
