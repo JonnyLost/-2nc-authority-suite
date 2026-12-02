@@ -3,7 +3,7 @@ const CORE = [
   './','./index.html','./404.html','./styles.css','./app.js','./manifest.webmanifest','./VERSION.json',
   './js/config.js','./js/logger.js','./js/db.js','./js/sync.js','./js/print-station.js','./js/pdf.js','./js/labels.js','./js/ui.js',
   './vendor/pdf-lib.min.js',
-  './data/music.json','./data/music-section-dividers-v4.45.0.json','./data/comics.json',
+  './data/music.json','./data/music-section-dividers-v4.44.20.json','./data/comics.json',
   './data/comics-v4.19-01.json','./data/comics-v4.19-02.json','./data/comics-v4.19-03.json','./data/comics-v4.19-04.json',
   './data/comics-v4.19-05.json','./data/comics-v4.19-06.json','./data/comics-v4.19-07.json','./data/comics-v4.19-08.json',
   './data/comics-v4.19-09.json','./data/comics-v4.19-10.json','./data/comics-v4.19-11.json','./data/comics-v4.19-12.json',
