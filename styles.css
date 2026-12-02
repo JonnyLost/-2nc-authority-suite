@@ -689,3 +689,32 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  body[data-mode="vinyl"][data-mobile-tab="print"] #mobilePrintHeader,body[data-mode="cd"][data-mobile-tab="print"] #mobilePrintHeader{display:flex!important}
  .searchPanel,.previewPanel,.queuePanel{min-height:calc(100dvh - 180px)}.queuePanel{padding-bottom:calc(96px + var(--safe-bottom))}.queuePanel .queueActions button{min-height:52px}.queuePanel .queue{max-height:none}.previewStage{min-height:220px}
 }
+/* v4.45.4: mobile tabs must work from Quick Lookup and all label modes */
+@media(max-width:700px){
+ body[data-mobile-tab="queue"] .quickPanel,
+ body[data-mobile-tab="print"] .quickPanel,
+ body[data-mobile-tab="queue"] .searchPanel,
+ body[data-mobile-tab="print"] .searchPanel,
+ body[data-mobile-tab="queue"] .previewPanel,
+ body[data-mobile-tab="print"] .previewPanel,
+ body[data-mobile-tab="queue"] .instrumentPanel,
+ body[data-mobile-tab="print"] .instrumentPanel,
+ body[data-mobile-tab="queue"] .treasurePanel,
+ body[data-mobile-tab="print"] .treasurePanel{display:none!important}
+ body[data-mobile-tab="queue"] #queuePanel,
+ body[data-mobile-tab="print"] #queuePanel{display:flex!important;flex-direction:column}
+ body[data-mobile-tab="queue"] #queuePanel .queueActions,
+ body[data-mobile-tab="print"] #queuePanel .queue,
+ body[data-mobile-tab="print"] #queuePanel .queueHint,
+ body[data-mobile-tab="print"] #queuePanel .queueCustomButton,
+ body[data-mobile-tab="print"] #queuePanel .panelTitle{display:none!important}
+ body[data-mobile-tab="print"] #mobilePrintHeader{display:flex!important}
+ body[data-mobile-tab="queue"] #mobilePrintHeader{display:none!important}
+ body[data-mobile-tab="search"] #mobilePrintHeader{display:none!important}
+ body[data-mobile-tab="print"] #queuePanel .queueActions{display:grid!important}
+ body[data-mobile-tab="print"] #queuePanel .printStockOptions{display:grid!important}
+ body[data-mobile-tab="queue"] #queuePanel .printStockOptions{display:none!important}
+ body[data-mobile-tab="search"] #queuePanel{display:none!important}
+ body[data-mobile-tab="search"][data-mode="quick"] .quickPanel{display:block!important}
+ body[data-mobile-tab="queue"] .mobileBottomNav,body[data-mobile-tab="print"] .mobileBottomNav{display:grid!important}
+}
