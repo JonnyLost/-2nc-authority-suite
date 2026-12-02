@@ -1,6 +1,6 @@
 {
-  "version": "4.45.3",
-  "name": "Simplified Mobile Workflow Final Fix",
-  "release": "2NC Authority Suite GitHub v4.45.3",
-  "notes": "Fixes mobile Search/Queue/Print navigation initialization and corrects version/cache references after the v4.45 mobile refactor."
+  "version": "4.45.4",
+  "name": "Mobile Navigation Across Modes",
+  "release": "2NC Authority Suite GitHub v4.45.4",
+  "notes": "Queue and Print tabs now display their content from Quick Lookup as well as CD and Vinyl; print controls are separated from the queue list."
 }
