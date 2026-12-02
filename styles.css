@@ -657,7 +657,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #modal .modalCard{max-height:calc(100dvh - 16px - env(safe-area-inset-bottom))!important}
 }
 
-/* v4.44.20: Music Authority section divider templates in the normal CD/vinyl workflow */
+/* v4.45.0: Music Authority section divider templates in the normal CD/vinyl workflow */
 .dividerEditFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:14px;margin:12px 0;background:#f9f7f5;border:1px solid #e1d8d5;border-radius:13px;min-width:0}
 .dividerEditFields>strong,.dividerEditFields>small,.dividerEditFields>button{grid-column:1/-1}
 .dividerEditFields>strong{color:#30272c;font-weight:800;font-size:14px}
@@ -669,3 +669,23 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .label.dividerTemplate .musicArtist{font-size:clamp(30px,7vw,49px)!important;line-height:1!important}
 .label.cdLabel.dividerTemplate .musicArtist{font-size:clamp(24px,6vw,41px)!important}
 @media(max-width:420px){.dividerEditFields{grid-template-columns:1fr}.dividerEditFields label{grid-column:1/-1}.musicDividerTools>button{font-size:12px}}
+
+/* v4.45.0 mobile workflow */
+.mobileBottomNav,.mobileFlowHeader,.mobilePrintHeader{display:none}
+@media(max-width:700px){
+ .mobileBottomNav{position:fixed;display:grid!important;grid-template-columns:repeat(3,1fr);left:0;right:0;bottom:0;height:calc(68px + var(--safe-bottom));padding-bottom:var(--safe-bottom);background:rgba(24,12,18,.98);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(213,118,140,.18);z-index:140}
+ .mobileBottomNav button{position:relative;background:transparent;border:0;color:#aa9da5;font:inherit;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+ .mobileBottomNav button.active{color:#ff5a86}.mobileNavIcon{font-size:24px;line-height:1}.mobileBottomNav button b{position:absolute;top:7px;right:25%;min-width:18px;padding:2px 5px;border-radius:99px;background:#d43c61;color:#fff;font-size:10px}
+ #app{padding-bottom:calc(88px + var(--safe-bottom))}
+ .mobileFlowHeader{position:sticky;top:0;z-index:12;align-items:center;gap:14px;margin:-12px -12px 12px;padding:10px 14px;background:rgba(24,12,18,.97);border-bottom:1px solid rgba(213,118,140,.16)}
+ .mobileFlowHeader .mobileBack{border:0;background:transparent;color:#fff;padding:5px 0;font:inherit;font-weight:800}.mobileFlowHeader strong{font-size:15px}
+ .mobilePrintHeader{align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 2px 2px}.mobilePrintHeader strong{font-size:22px}.mobilePrintHeader span{color:var(--muted);font-size:12px}
+ body[data-mode="vinyl"][data-mobile-tab="search"] .previewPanel,body[data-mode="cd"][data-mobile-tab="search"] .previewPanel,body[data-mode="vinyl"][data-mobile-tab="search"] .queuePanel,body[data-mode="cd"][data-mobile-tab="search"] .queuePanel{display:none!important}
+ body[data-mode="vinyl"][data-mobile-tab="queue"] .searchPanel,body[data-mode="cd"][data-mobile-tab="queue"] .searchPanel,body[data-mode="vinyl"][data-mobile-tab="queue"] .previewPanel,body[data-mode="cd"][data-mobile-tab="queue"] .previewPanel{display:none!important}
+ body[data-mode="vinyl"][data-mobile-tab="print"] .searchPanel,body[data-mode="cd"][data-mobile-tab="print"] .searchPanel,body[data-mode="vinyl"][data-mobile-tab="print"] .previewPanel{display:none!important}
+ body[data-mode="vinyl"][data-mobile-tab="search"][data-mobile-preview="true"] .searchPanel,body[data-mode="cd"][data-mobile-tab="search"][data-mobile-preview="true"] .searchPanel{display:none!important}
+ body[data-mode="vinyl"][data-mobile-tab="search"][data-mobile-preview="true"] .previewPanel,body[data-mode="cd"][data-mobile-tab="search"][data-mobile-preview="true"] .previewPanel{display:flex!important}
+ body[data-mode="vinyl"][data-mobile-tab="search"][data-mobile-preview="true"] #mobileFlowHeader,body[data-mode="cd"][data-mobile-tab="search"][data-mobile-preview="true"] #mobileFlowHeader{display:flex!important}
+ body[data-mode="vinyl"][data-mobile-tab="print"] #mobilePrintHeader,body[data-mode="cd"][data-mobile-tab="print"] #mobilePrintHeader{display:flex!important}
+ .searchPanel,.previewPanel,.queuePanel{min-height:calc(100dvh - 180px)}.queuePanel{padding-bottom:calc(96px + var(--safe-bottom))}.queuePanel .queueActions button{min-height:52px}.queuePanel .queue{max-height:none}.previewStage{min-height:220px}
+}
